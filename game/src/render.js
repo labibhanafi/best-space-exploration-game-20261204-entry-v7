@@ -446,12 +446,15 @@ function drawSite(ctx, G, site) {
   // white halo for legibility on any ground, and clamp the alignment so
   // names at the chart's side edges never run under the panel rim.
   const above = site.label ? site.label === 'above' : site.idx % 2 === 0 && site.y > 175;
-  const ly = above ? site.y - site.r - 10 : site.y + site.r + 20;
+  const ly = (above ? site.y - site.r - 10 : site.y + site.r + 20) + (site.ldy || 0);
   let lx = site.x;
   let align = 'center';
   if (site.x > 725) { align = 'right'; lx = site.x + 22; }
   if (site.x < 115) { align = 'left'; lx = site.x - 22; }
-  ctx.font = `700 17px ${SANS}`;
+  lx += site.ldx || 0;
+  // two-tier chart hierarchy: charted worlds and the signal speak largest,
+  // uncharted names a step smaller — the eye sorts the chart at a glance.
+  ctx.font = `700 ${site.charted || site.cls === 'signal' ? 19 : 18}px ${SANS}`;
   ctx.textAlign = align;
   ctx.lineWidth = 4;
   ctx.strokeStyle = 'rgba(255,255,255,0.9)';
@@ -460,7 +463,7 @@ function drawSite(ctx, G, site) {
   ctx.fillStyle = site.charted ? PAL.ink : PAL.inkSoft;
   ctx.fillText(label, lx, ly);
   if (site.scanned && !site.charted) {
-    ctx.font = `15px ${SANS}`;
+    ctx.font = `16px ${SANS}`;
     ctx.lineWidth = 3.5;
     const sub = cls.label;
     const sy = above ? ly - 18 : ly + 17;
@@ -483,7 +486,7 @@ function drawDayport(ctx, G) {
   ctx.beginPath();
   ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
   ctx.fill();
-  ctx.font = `700 17px ${SANS}`;
+  ctx.font = `700 18px ${SANS}`;
   ctx.textAlign = 'center';
   ctx.lineWidth = 4;
   ctx.strokeStyle = 'rgba(255,255,255,0.9)';
@@ -514,7 +517,7 @@ function drawHeader(ctx, G) {
   ctx.font = `700 27px ${SERIF}`;
   ctx.fillText('SOLSTICE SURVEY', 16, 39);
   // chapter line (or the fuel warning, which outranks it)
-  ctx.font = `700 17px ${SANS}`;
+  ctx.font = `700 18px ${SANS}`;
   if (G.fuel < 30 && G.phase === 'play') {
     ctx.fillStyle = PAL.danger;
     ctx.fillText(`FUEL LOW — DAYPORT IS ${fmt(G.portFuel)} FUEL AWAY`, 330, 37);
